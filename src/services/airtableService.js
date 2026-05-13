@@ -95,7 +95,12 @@ function getMockData(tableName) {
 export async function fetchItinerary() {
   const records = await fetchTable('Itinerary', null)
   return records
-    .map((r) => ({ id: r.id, ...r.fields }))
+    .map((r) => {
+      const fields = { ...r.fields }
+      // Normalizza il campo Day che può avere BOM dal CSV import
+      if (fields['\uFEFFDay'] !== undefined) { fields.Day = fields['\uFEFFDay']; delete fields['\uFEFFDay'] }
+      return { id: r.id, ...fields }
+    })
     .sort((a, b) => (a.Day ?? 0) - (b.Day ?? 0))
 }
 
@@ -143,7 +148,7 @@ export async function fetchDayCards() {
   const grouped = {}
   records.forEach((r) => {
     const f = r.fields ?? {}
-    const dayId = f.DayId
+    const dayId = f['\uFEFFDayId'] ?? f.DayId
     if (!dayId) return
     if (!grouped[dayId]) grouped[dayId] = []
     grouped[dayId].push({
