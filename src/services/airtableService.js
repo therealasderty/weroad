@@ -93,7 +93,7 @@ function getMockData(tableName) {
 // ── Public reads ──────────────────────────────────────────────────────────────
 
 export async function fetchItinerary() {
-  const records = await fetchTable('Itinerary', 'Day')
+  const records = await fetchTable('Itinerary', null)
   return records
     .map((r) => ({ id: r.id, ...r.fields }))
     .sort((a, b) => (a.Day ?? 0) - (b.Day ?? 0))
@@ -105,8 +105,10 @@ export async function fetchExtraActivities() {
 }
 
 export async function fetchPax() {
-  const records = await fetchTable('Pax', 'Nome')
-  return records.map((r) => ({ id: r.id, nome: r.fields.Nome ?? '', cognome: r.fields.Cognome ?? '' }))
+  const records = await fetchTable('Pax', null)
+  return records
+    .map((r) => ({ id: r.id, nome: r.fields.Nome ?? '', cognome: r.fields.Cognome ?? '' }))
+    .sort((a, b) => a.nome.localeCompare(b.nome))
 }
 
 export async function createPaxRecord(nome, cognome) {
