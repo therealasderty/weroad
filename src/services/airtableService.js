@@ -139,7 +139,7 @@ export async function fetchSettings() {
 }
 
 export async function fetchDayCards() {
-  const records = await fetchTable('Day_Cards', 'Order', false)
+  const records = await fetchTable('Day_Cards', null, false)
   const grouped = {}
   records.forEach((r) => {
     const f = r.fields ?? {}
@@ -162,10 +162,12 @@ export async function fetchDayCards() {
       booking: f.Booking ?? null,
       payment: f.Payment ?? null,
       price: f.Price ?? null,
+      order: f.Order ?? 0,
       done: f.Done ?? false,
       participantIds: (() => { try { return JSON.parse(f.ParticipantIds ?? '[]') } catch { return [] } })(),
     })
   })
+  Object.values(grouped).forEach((cards) => cards.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)))
   return grouped
 }
 
